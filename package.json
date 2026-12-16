@@ -56,5 +56,11 @@
     "hash-wasm": "^4.12.0",
     "kdbxweb": "^2.1.1",
     "lucide-react": "^1.59.0"
+  },
+  "overrides": {
+    "@deadendjs/swagger-jsdoc": {
+      "glob": "^14.0.6"
+    },
+    "@xmldom/xmldom": "^0.8.15"
   }
 }

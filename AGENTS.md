@@ -90,6 +90,7 @@ aren't obvious from the code, and anything that has bitten you before.
   The tab runs in a sandboxed frame: icons the shell draws must be `lucide-react`, and
   `tests/frontend/frame.test.tsx` runs `checkFrameApp`/`checkFrameViews`. Backend tests use
   `createMockCtx({ sandbox: true })`.
+- `overrides` pins kdbxweb's `@xmldom/xmldom` to 0.8 (kdbxweb 2.1.1 asks for 0.7, which has advisories that fail CI's osv gate). The tests open real databases, so they catch a break.
 - Use npm 11 to install. npm 10 crashes resolving the dev dependency peer set.
 - Releases: run the Release workflow (shared `plugin-release.yml` from Termix-Registry) from a `dev-X.Y.Z`
   branch. Tabisch/termix-registry lists the release within the hour and signs it with its own key. This repo
