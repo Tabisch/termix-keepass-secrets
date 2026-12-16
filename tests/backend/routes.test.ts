@@ -106,6 +106,8 @@ async function start(permissions: string[] = ["keepass-secrets.use"]) {
     pluginId: manifest.id,
     manifest,
     capabilities: manifest.capabilities,
+    sandbox: true,
+    dataDir: path.dirname(root),
     db: db.database,
     router: () => (router = express.Router()),
     permissions,
@@ -115,7 +117,7 @@ async function start(permissions: string[] = ["keepass-secrets.use"]) {
     const index = Number(token.replace("fake-token-", "")) - 1;
     return mock.auth.userTokens[index]?.userId;
   });
-  await mock.ctx.settings.set("databaseRoot", root);
+  await mock.ctx.settings.set("databaseRoot", path.basename(root));
   await activate(mock.ctx);
 
   const app = express();
@@ -216,6 +218,7 @@ describe("the KeePass folder", () => {
     const res = await request("GET", "/files");
     expect(res.status).toBe(200);
     expect(res.body).toEqual({
+      root: fs.realpathSync(root),
       databases: [DB_FILE],
       keyFiles: ["keys/team.keyx"],
       truncated: false,
@@ -223,11 +226,13 @@ describe("the KeePass folder", () => {
   });
 
   it("says when an admin has not set a folder that exists", async () => {
-    await mock.ctx.settings.set("databaseRoot", path.join(root, "nope"));
+    await mock.ctx.settings.set("databaseRoot", "nope");
     const res = await request("GET", "/files");
     expect(res.status).toBe(503);
     expect(res.body.code).toBe("no_root");
-    await mock.ctx.settings.set("databaseRoot", "relative/path");
+    await mock.ctx.settings.set("databaseRoot", "/keepass");
+    expect((await connect()).body.code).toBe("no_root");
+    await mock.ctx.settings.set("databaseRoot", "../keepass");
     expect((await connect()).body.code).toBe("no_root");
   });
 

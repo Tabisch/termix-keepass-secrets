@@ -45,11 +45,14 @@ aren't obvious from the code, and anything that has bitten you before.
   `databases` table, one row per user and path, enforced in code because a unique index on a long
   path is too wide for MySQL). Everything per database: groups, options, last sync, secret, items. Modelled on Tabisch/termix-dashlane-secrets; keep
   the two alike where they can be.
-- Files come from a local folder, the admin setting `databaseRoot` (default `/keepass`), which is meant to
-  be an SMB/DFS share mounted by Docker. SMB and DFS were deliberately left out of the plugin: don't add a
+- Files come from a local folder inside the plugin's data folder (`ctx.files.dataDir()`, `files:own`),
+  named by the admin setting `databaseRoot` (default `keepass`; absolute paths and `..` are refused),
+  which is meant to be an SMB/DFS share mounted there by Docker. Plugin API 2 runs the backend in its own
+  process that can read only its own folders, so `/keepass` or any other path outside is not an option.
+  `GET /files` answers the full path as `root` so the tab can tell admins where to mount. SMB and DFS were deliberately left out of the plugin: don't add a
   share client. `src/backend/keepass/files.ts` resolves every user path with `realpath` and refuses
   anything outside the folder (`..`, absolute paths, symlinks out). Keep that check on every read,
-  including key files. There is no capability for reading such a folder.
+  including key files. There is no capability for reading a folder outside the data folder, and `ctx.files.readEnvFile` gives text only (no `.kdbx`).
 - `src/backend/keepass/database.ts`: opens `.kdbx` with `kdbxweb` (a UMD bundle: import its default,
   and types with `import type`). kdbxweb has no Argon2, so it is set to hash-wasm's on first open.
   Group paths are names from the root group down, joined with `/`, including the root's name. A chosen
@@ -82,6 +85,12 @@ aren't obvious from the code, and anything that has bitten you before.
   Never persist resolved passwords.
 - The databases column is `chosenGroups`, not `groups`: `GROUPS` is a reserved word in MySQL 8.
 - `json()` columns are plain text: the repository `JSON.stringify`s on write.
+- Plugin API 2 (Termix 26.11.2+): the scheduler's `every` carries `id: "scheduled-sync"`, which must stay
+  listed in the manifest's `sandbox.schedules`. Core's `/credentials` is still reached with `ctx.fetch`.
+  The tab runs in a sandboxed frame: icons the shell draws must be `lucide-react`, and
+  `tests/frontend/frame.test.tsx` runs `checkFrameApp`/`checkFrameViews`. Backend tests use
+  `createMockCtx({ sandbox: true })`.
+- `overrides` pins kdbxweb's `@xmldom/xmldom` to 0.8 (kdbxweb 2.1.1 asks for 0.7, which has advisories that fail CI's osv gate). The tests open real databases, so they catch a break.
 - Use npm 11 to install. npm 10 crashes resolving the dev dependency peer set.
 - Releases: run the Release workflow (shared `plugin-release.yml` from Termix-Registry) from a `dev-X.Y.Z`
   branch. Tabisch/termix-registry lists the release within the hour and signs it with its own key. This repo

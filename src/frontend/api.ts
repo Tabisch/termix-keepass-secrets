@@ -23,6 +23,7 @@ export interface ImportedCredential {
 }
 
 export interface FolderListing {
+  root: string;
   databases: string[];
   keyFiles: string[];
   truncated: boolean;

@@ -39,7 +39,7 @@ You can also download `keepass-secrets-<version>.tmxplug` from [Releases](https:
 
 ## How it works
 
-1. An admin sets the KeePass folder (`databaseRoot`, `/keepass` by default). Users pick a `.kdbx` file inside it. Paths are resolved with `realpath` and refused when they leave the folder, also through symlinks.
+1. The KeePass folder is a folder inside the plugin's data folder (`ctx.files.dataDir()`, the only place a plugin API 2 process may read), named by the admin setting `databaseRoot` (`keepass` by default), where the share is mounted. Users pick a `.kdbx` file inside it. Paths are resolved with `realpath` and refused when they leave the folder, also through symlinks.
 2. Each user can connect many databases. Each one's master password, and an uploaded key file, are stored with `ctx.secrets`, encrypted with the Termix installation key, so scheduled syncs can read them.
 3. A sync reads the file and opens it with [kdbxweb](https://github.com/keeweb/kdbxweb), with Argon2 from [hash-wasm](https://github.com/Daninet/hash-wasm). Entries in the recycle bin are left out.
 4. Entries in the chosen groups are written to Termix's `/credentials` API as the user, with a short-lived session from `ctx.auth.issueUserToken`. The plugin keeps a table of which entry became which credential and a hash of what it wrote, so unchanged entries are not written again.
@@ -53,6 +53,7 @@ Capabilities it asks for:
 | `auth:provide`      | Resolve `keepass://` references in credentials when a host connects.                                     |
 | `network:outbound`  | Reach Termix's own API on `127.0.0.1`.                                                                   |
 | `secrets:own`       | Store the master password and uploaded key file of each database encrypted.                              |
+| `files:own`         | Read the KeePass folder, which is inside the plugin's own data folder.                                   |
 | `db:own`            | Remember which credential each KeePass entry became.                                                     |
 | `network:serve`     | The tab's API routes.                                                                                    |
 | `ui:surface`        | The KeePass tab.                                                                                         |
@@ -77,7 +78,7 @@ npm run validate
 npm run build
 ```
 
-To try it on a Termix server (26.10 or newer) with Plugin developer mode on:
+To try it on a Termix server (26.11.2 or newer) with Plugin developer mode on:
 
 ```bash
 npx termix-plugin dev --server http://localhost:30001 --key tmx_your_key

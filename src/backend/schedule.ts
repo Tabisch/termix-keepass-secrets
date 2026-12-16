@@ -21,6 +21,7 @@ export function startScheduledSync(
       await runDueSyncs(ctx, repo, syncer);
     },
     {
+      id: "scheduled-sync",
       jitterMs: 10_000,
     },
   );

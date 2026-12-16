@@ -2,8 +2,8 @@ import fs from "node:fs/promises";
 import path from "node:path";
 
 /**
- * KeePass files are read from one folder on the Termix server, set by an
- * admin (databaseRoot), usually a share mounted into the container. Users
+ * KeePass files are read from one folder on the Termix server, inside the
+ * plugin's data folder (databaseRoot), usually a share mounted there. Users
  * name files relative to it, and nothing outside it is ever opened, also not
  * through a symlink.
  */
@@ -110,6 +110,8 @@ export async function readFileInRoot(
 }
 
 export interface FolderListing {
+  /** The folder on the server, so admins know where to mount the share. */
+  root: string;
   databases: string[];
   keyFiles: string[];
   /** True when the folder had more than was looked at. */
@@ -120,6 +122,7 @@ export interface FolderListing {
 export async function listFolder(root: string): Promise<FolderListing> {
   const base = await realRoot(root);
   const listing: FolderListing = {
+    root: base,
     databases: [],
     keyFiles: [],
     truncated: false,

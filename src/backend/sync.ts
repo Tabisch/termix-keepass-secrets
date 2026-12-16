@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import path from "node:path";
 import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
 import {
   inGroup,
@@ -6,7 +7,7 @@ import {
   type Vault,
   type VaultEntry,
 } from "./keepass/database.js";
-import { readFileInRoot } from "./keepass/files.js";
+import { DatabaseFileError, readFileInRoot } from "./keepass/files.js";
 import {
   coreCredentialsFor,
   type CoreCredentials,
@@ -24,8 +25,11 @@ export function unlockSecret(databaseId: number): string {
   return `unlock-${databaseId}`;
 }
 
-/** Where the KeePass folder is when an admin did not set one. */
-export const DEFAULT_DATABASE_ROOT = "/keepass";
+/**
+ * The KeePass folder inside the plugin's data folder when an admin did not
+ * set one. A plugin API 2 process can read nothing outside its own folders.
+ */
+export const DEFAULT_DATABASE_ROOT = "keepass";
 
 /** Tag on every credential this plugin makes, so people can filter by it. */
 export const CREDENTIAL_TAG = "keepass";
@@ -83,11 +87,28 @@ export interface DatabaseSource {
   keyFilePath: string | null;
 }
 
+/**
+ * The KeePass folder: the admin setting, a folder inside the plugin's data
+ * folder (ctx.files.dataDir()), which is the only place the plugin process
+ * may read. The share is mounted there.
+ */
 export async function databaseRoot(ctx: PluginContext): Promise<string> {
   const value = await ctx.settings.get<string>("databaseRoot");
-  return typeof value === "string" && value.trim()
-    ? value.trim()
-    : DEFAULT_DATABASE_ROOT;
+  const folder =
+    typeof value === "string" && value.trim()
+      ? value.trim()
+      : DEFAULT_DATABASE_ROOT;
+  const dataDir = await ctx.files.dataDir();
+  if (
+    path.isAbsolute(folder) ||
+    folder.split(/[\\/]/).some((part) => part === "..")
+  ) {
+    throw new DatabaseFileError(
+      `The KeePass folder setting must be a folder inside the plugin's data folder ${dataDir}, like ${DEFAULT_DATABASE_ROOT}`,
+      "no_root",
+    );
+  }
+  return path.join(dataDir, folder);
 }
 
 export async function loadVault(
