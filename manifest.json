@@ -30,18 +30,27 @@
     }
   ],
   "engine": {
-    "termix": ">=26.10.0",
-    "api": "^1.3"
+    "termix": ">=26.11.2",
+    "api": "^2.0.0"
   },
   "capabilities": [
     "db:own",
     "secrets:own",
+    "files:own",
     "network:outbound",
     "auth:provide",
     "network:serve",
     "ui:surface",
     "users:impersonate"
   ],
+  "sandbox": {
+    "schedules": [
+      {
+        "id": "scheduled-sync",
+        "every": 60000
+      }
+    ]
+  },
   "contributes": {
     "auth": {
       "secretSchemes": ["keepass"]
@@ -69,7 +78,7 @@
           "type": "string",
           "labelKey": "settings.admin.databaseRoot.label",
           "descriptionKey": "settings.admin.databaseRoot.description",
-          "default": "/keepass"
+          "default": "keepass"
         },
         {
           "key": "syncIntervalMinutes",

@@ -2,16 +2,18 @@ KeePass imports the entries of your KeePass databases as Termix credentials and 
 
 ## Before you start: the KeePass folder
 
-The plugin reads `.kdbx` files from one folder on the Termix server, the KeePass folder. It never opens a file outside it. An admin sets it in Settings, under KeePass, KeePass folder. It is `/keepass` to start with.
+The plugin reads `.kdbx` files from one folder on the Termix server, the KeePass folder. It never opens a file outside it. Termix runs each plugin in its own sandboxed process that can only read the plugin's own data folder, so the KeePass folder is a folder inside it: `keepass` to start with. An admin can pick another name in Settings, under KeePass, KeePass folder. It needs Termix 26.11.2 or newer.
 
-The usual setup is a Windows or DFS share mounted into the Termix container. Docker mounts it, so Termix itself needs no share credentials. With Docker Compose:
+The full path of the KeePass folder on the server depends on where Termix keeps its data. Open the KeePass tab before you mount anything: it says that there are no databases in the KeePass folder and names that path. Mount the share there.
+
+The usual setup is a Windows or DFS share mounted into the Termix container. Docker mounts it, so Termix itself needs no share credentials. With Docker Compose, with the path from the tab in place of `<KeePass folder>`:
 
 ```yaml
 services:
   termix:
     # ...
     volumes:
-      - keepass:/keepass:ro
+      - keepass:<KeePass folder>:ro
 
 volumes:
   keepass:
@@ -24,8 +26,9 @@ volumes:
 
 - `device` can be a DFS path. The Docker host's kernel follows the DFS referral, so install `cifs-utils` on the host.
 - Mount it read-only (`ro`). The plugin only reads.
+- Termix runs the plugin as its own Linux user, so the files must be readable by everyone (`file_mode=0444,dir_mode=0555` above).
 - Use an account that may read the databases, and keep its password out of the compose file, for example in an `.env` file.
-- Any other way to get the files into that folder works too: a bind mount, an NFS volume, a synced folder.
+- Any other way to get the files into that folder works too: a bind mount, an NFS volume, a synced folder. A symlink to a folder somewhere else does not, because the plugin can't read outside its data folder.
 
 ## Connect
 

@@ -11,7 +11,7 @@
     "intro": "Pick a .kdbx file from the KeePass folder on the server and unlock it. Termix opens it again on every sync. Connect a database you already have to give it a new password.",
     "database": "Database",
     "databasePlaceholder": "Pick a database",
-    "noDatabases": "There are no .kdbx files in the KeePass folder. Ask an admin to mount the share with your databases.",
+    "noDatabases": "There are no .kdbx files in the KeePass folder, {{root}} on the server. Ask an admin to mount the share with your databases there.",
     "listFailed": "Could not list the KeePass folder",
     "passwordLabel": "Master password",
     "passwordHint": "Stored encrypted on the server so scheduled syncs can open the database. It is never shown again.",
@@ -83,7 +83,7 @@
     "admin": {
       "databaseRoot": {
         "label": "KeePass folder",
-        "description": "The folder on the Termix server that holds the .kdbx files, like a share mounted into the container. People can only open files inside it."
+        "description": "The folder that holds the .kdbx files, inside the plugin's data folder on the Termix server, like a share mounted there. People can only open files inside it."
       },
       "syncIntervalMinutes": {
         "label": "Sync interval (minutes)",

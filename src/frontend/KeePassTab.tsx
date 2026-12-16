@@ -152,7 +152,9 @@ function ConnectForm({
         <p className="text-muted-foreground">{t("connect.intro")}</p>
         {listError && <p className="text-destructive">{listError}</p>}
         {listing && !listing.databases.length && (
-          <p className="text-muted-foreground">{t("connect.noDatabases")}</p>
+          <p className="text-muted-foreground">
+            {t("connect.noDatabases", { root: listing.root })}
+          </p>
         )}
         <TextField
           label={t("connect.database")}
